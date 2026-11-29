@@ -15,10 +15,11 @@ import Activitat from '@site/src/components/Activitat';
 
 En acabar la sessió has de ser capaç de:
 
-1. Configurar un compte de correu i identificar-ne els elements.
+1. Configurar un compte de correu en un client d'escriptori i identificar els
+   elements d'un missatge.
 2. Construir un sistema d'etiquetes i filtres que respongui a una necessitat
-   concreta.
-3. Operar amb la llibreta d'adreces.
+   concreta, i demostrar que funciona.
+3. Operar amb la llibreta d'adreces i l'agenda electrònica.
 
 ## Què és de veritat un correu
 
@@ -35,13 +36,39 @@ amb molta més informació.
 | **Respon a** (*Reply-To*) | On van les respostes, si no és el remitent |
 | **Data** | Quan es va enviar |
 | **Received** | El recorregut real del missatge, servidor a servidor |
+| **Authentication-Results** | Si el servidor ha pogut comprovar que el remitent és qui diu (SPF, DKIM, DMARC) |
 | **Message-ID** | Identificador únic |
 | **Adjunts** | Fitxers codificats dins del missatge |
 
-Les capçaleres completes es poden veure sempre (a Gmail, «Mostra l'original»). Són
-el primer lloc on es mira quan se sospita d'un correu fraudulent: el camp *De*
-pot dir el que vulgui, però el recorregut dels servidors és molt més difícil de
-falsificar.
+Les capçaleres completes es poden veure sempre (a Gmail, «Mostra l'original»; a
+Thunderbird, **Ctrl+U**). Són el primer lloc on es mira quan se sospita d'un
+correu fraudulent: el camp *De* pot dir el que vulgui, però el recorregut dels
+servidors és molt més difícil de falsificar.
+
+### Com es llegeix una capçalera
+
+- **Les línies `Received` es llegeixen de baix a dalt.** Cada servidor n'afegeix
+  una a dalt de tot quan el missatge li passa per les mans: la de baix és el
+  primer servidor i la de dalt, l'últim.
+- **El temps de viatge** és la diferència entre l'hora de la línia de baix i la de
+  dalt. Si hi ha un salt gran entre dos servidors, el missatge ha esperat en algun lloc (una cua, una comprovació antispam…).
+- **L'adjunt** surt com una part més del missatge (`Content-Disposition:
+  attachment`), codificada en text (base64). El correu és un fitxer de text i els
+  adjunts hi van dins.
+- **Les línies `X-…`** són afegits d'algun programa pel camí, no del remitent.
+
+La línia `Authentication-Results` és la que decideix si un correu acaba a brossa.
+Té tres comprovacions:
+
+| Comprovació | Què mira | Si falla |
+|---|---|---|
+| **SPF** | Que el servidor que ha enviat el correu està a la llista que el domini del remitent ha declarat | Qui ho envia no n'és el servidor oficial |
+| **DKIM** | Que el missatge porta la signatura del domini i no s'ha modificat pel camí | El missatge s'ha tocat, o no el signa qui diu |
+| **DMARC** | Que el domini que surt a *De* coincideix amb el que ha passat SPF o DKIM, i què fer si no | El *De* no és de fiar |
+
+`pass` vol dir que ha passat; `fail`, que ha fallat; `none`, que no hi havia res a
+comprovar. Un correu que diu «Gestoria Amat» al *De* però falla SPF i DMARC no ve
+de la gestoria.
 
 :::tip Cco no és una cortesia, és protecció de dades
 Si envies un correu a quaranta clients posant-los tots a *Per a*, acabes de
@@ -88,6 +115,10 @@ un client amb un domini propi.
 Molts proveïdors ja no accepten la contrasenya normal des d'un client de correu.
 Cal generar una **contrasenya d'aplicació** específica, o configurar OAuth.
 
+Amb **OAuth** (el que fa servir el compte del centre) no escrius la contrasenya a
+Thunderbird: l'escrius a la pàgina del proveïdor, que et mostra què podrà fer el
+programa amb el teu compte. **Llegeix aquests permisos abans d'acceptar.**
+
 Si un compte «no deixa entrar» des de Thunderbird però funciona al web, és
 gairebé sempre això.
 :::
@@ -102,8 +133,8 @@ Una etiqueta és una marca: un missatge en pot tenir diverses. Gmail treballa am
 etiquetes encara que sembli que són carpetes.
 
 **Filtres.** Regles que s'apliquen soles quan arriba un missatge: etiquetar,
-arxivar, marcar com a important, reenviar, esborrar. Un bon joc de filtres fa que
-la bústia s'ordeni sense tu.
+moure a una carpeta, marcar com a important, reenviar, esborrar. Un bon joc de
+filtres fa que la bústia s'ordeni sola.
 
 **Cerca.** Amb operadors (`from:`, `subject:`, `has:attachment`, `before:`), la
 cerca sol ser més ràpida que qualsevol estructura de carpetes.
@@ -124,6 +155,49 @@ tracta:
 | Per client | Transversal a les anteriors |
 
 Tres o quatre etiquetes d'estat, més una per client, cobreixen gairebé tot.
+
+La màquina pot fer el que és mecànic (de qui és el missatge) i tu el que demana
+criteri (què cal fer-ne). Per això l'etiqueta del client la pot posar un filtre i
+la d'estat, tu.
+
+### Com funcionen els filtres
+
+Un filtre té **condicions** (qui l'envia, què diu l'assumpte o el cos, una
+capçalera concreta) i **accions** (etiquetar, moure, marcar). Les regles que
+convé saber:
+
+- **S'executen de dalt a baix.** L'ordre de la llista importa. A Thunderbird, un
+  filtre nou es posa al **principi** de la llista.
+- **Un filtre no atura els següents.** Si el correu ha de quedar-se on l'ha
+  deixat un filtre, aquest ha de portar l'acció *Atura l'execució dels filtres*.
+  Sense això, un filtre general posterior pot desfer el que havia fet l'excepció.
+- **Només es pot moure a una carpeta que ja existeix.** Cal crear les carpetes
+  abans que els filtres.
+- **«Arxivar» és moure a una carpeta.** No hi ha una acció d'arxivar a part; es fa
+  amb una carpeta que es digui, per exemple, *Arxiu*.
+- **Filtra pel que identifica el missatge**, no pel que s'hi sembla. Un filtre
+  per remitent és més fiable que un per assumpte (un client pot escriure
+  «factura» i el missatge no ser una factura de proveïdor). I pot ser massa
+  fiable: el camp *De* es pot falsificar.
+
+**Filtres locals i filtres del servidor.** Un filtre de Thunderbird s'executa al
+teu ordinador: només funciona mentre Thunderbird és obert i connectat. Un filtre
+de Gmail s'executa al servidor: funciona sempre, amb l'ordinador apagat, i
+s'aplica a tots els dispositius.
+
+## La llibreta d'adreces
+
+Una **llibreta d'adreces** és una taula de contactes: nom, correu, empresa,
+adreça postal, telèfon.
+
+- Un **contacte** és una persona amb les seves dades.
+- Una **llista** (de correu) és un grup de contactes amb un nom. Només guarda
+  **adreces de correu**; les dades postals es queden al contacte.
+- Si el compte està sincronitzat amb Google, hi pot haver **diverses llibretes**:
+  la local i la de Google. Mira on desa el contacte abans de guardar-lo.
+
+Una llista serveix per escriure a molta gent alhora. Quan ho fas, posa la llista
+a **Cco**.
 
 ## L'agenda
 
@@ -157,79 +231,163 @@ L'Aleix, en una reunió d'equip, ha ensenyat la seva bústia projectada. Hi havi
 > l'agenda de revisions trimestrals dels clients de manteniment. I ho vull
 > documentat, perquè quan entri algú nou no li hàgim d'explicar tot un altre cop.»
 
+Vallcorba Informàtica té quatre clients amb contracte de manteniment:
+
+| Client | Persona de contacte | Adreça de correu |
+|---|---|---|
+| Gestoria Amat | Ferran Amat | `ferran@gestoriaamat.example` |
+| Forn Cardús | Sílvia Cardús | `silvia@forncardus.example` |
+| Escola Bressol El Cargol | Marta Grau | `direccio@elcargol.example` |
+| Tallers Roure | Quim Roure | `quim@tallersroure.example` |
+
+### Material
+
+- **Thunderbird** i el teu compte del centre. Treballaràs amb el client
+  d'escriptori, no amb Gmail web.
+- **Guia ràpida de Thunderbird** (document a part): <a href="../material/s10/Guia-rapida-Thunderbird.docx">Guia-rapida-Thunderbird.docx</a>. Com configurar el compte, carregar els correus de prova,
+  veure les capçaleres, crear filtres i fer servir la llibreta d'adreces.
+- **correus-prova**: tretze correus `.eml` que han arribat a la bústia de suport
+  entre el 22 i el 24 de novembre: <a href="../material/s10/correus-prova.zip">correus-prova.zip</a>. Són els que faràs servir per provar els filtres.
+- **clients-renovacio.csv** de la sessió 9: empresa, persona de contacte, adreça i
+  població dels clients. No hi ha codi postal ni correu: els correus són a la taula
+  de dalt.
+
 ### Part 1 — Els elements d'un correu
 
-Agafa un correu que hagis rebut i **obre'n les capçaleres completes**.
+Analitza les **capçaleres completes** de dos correus (a Thunderbird, **Ctrl+U**):
 
-Identifica i explica, amb el que veus:
+- El correu de prova 03 (la factura de DINVALLES).
+- Un correu de veritat que hagis rebut al compte del centre. Si encara no tens el
+  compte configurat, fes aquest punt després de la part 2.
 
-1. El camp *De* i el camp *Reply-To*. Coincideixen?
-2. Per quants servidors ha passat el missatge.
-3. Quant ha trigat des que es va enviar fins que t'ha arribat.
+De cadascun, identifica i explica amb el que veus:
+
+1. El camp *De* i el camp *Reply-To*. Coincideixen? Hi ha *Reply-To*?
+2. Quantes línies *Received* té, i de quin servidor a quin ha anat passant. En quin
+   ordre s'han de llegir?
+3. Quant ha trigat des que es va enviar fins que ha arribat.
 4. Si porta adjunts, com hi apareixen.
+5. Què diu la línia *Authentication-Results* (SPF, DKIM, DMARC).
 
-### Part 2 — Configurar
+Compara els dos correus: què té el correu real que no té el de prova, o a
+l'inrevés?
 
-Configura el compte del centre en un client de correu (Thunderbird o el que
-t'indiqui el professorat).
+Al lliurament copia només les línies que analitzes, no les capçaleres senceres:
+les d'un correu real porten adreces i IP de persones que no han donat permís.
 
-Anota **la configuració exacta** que has fet servir: servidors, ports, xifratge i
-tipus d'autenticació.
+### Part 2 — Configurar el compte
 
-Després respon: si el mateix compte l'haguessis configurat amb POP3 en comptes
-d'IMAP, què passaria quan el consultessis des del mòbil?
+Configura el compte del centre a Thunderbird seguint la guia ràpida.
 
-### Part 3 — El sistema d'etiquetes
+Si l'assistent et proposa **Sign in with Thundermail**, no el facis servir: és un
+servei propi de Thunderbird, no el compte del centre. Escriu el teu nom i l'adreça
+del centre `@ies-sabadell.cat`.
+
+Quan Google et demani permisos per a Thunderbird, **llegeix-los abans d'acceptar**.
+Anota quins són i per a què creus que els necessita.
+
+Després, a **Configuració del compte → Paràmetres del servidor**, anota la
+**configuració exacta** que ha quedat: servidors, ports, xifratge i tipus
+d'autenticació, tant d'entrada com de sortida.
+
+Respon: si el mateix compte l'haguessis configurat amb POP3 en comptes d'IMAP, què
+passaria quan el consultessis des del mòbil?
+
+### Part 3 — El sistema d'etiquetes i filtres
 
 Dissenya el sistema d'etiquetes i filtres per a la bústia de suport de Vallcorba
-Informàtica.
-
-Ha de resoldre aquestes situacions reals:
+Informàtica. Ha de resoldre aquestes situacions reals:
 
 | Situació | Què hauria de passar |
 |---|---|
 | Arriba un correu de la Gestoria Amat | S'etiqueta amb el client i queda visible: és client prioritari |
 | Arriba una factura d'un proveïdor | Va a administració, no a suport |
-| Arriba una alerta automàtica del sistema de còpies | S'arxiva, tret que digui que ha fallat |
-| Arriba un correu de la Sílvia Cardús a les 8 del matí | Es marca com a pendent d'acció |
+| Arriba una alerta automàtica del sistema de còpies | Es mou a una carpeta d'arxiu, tret que digui que ha fallat. (Als filtres de Thunderbird, «arxivar» vol dir moure a una carpeta.) |
+| Arriba un correu de la Sílvia Cardús (per exemple, a les 8 del matí: l'hora no es pot filtrar, el que importa és qui l'envia) | Es marca com a pendent d'acció |
 | Arriba publicitat de fabricants | Fora de la vista |
 
-**Implementa'ls de veritat** i comprova que funcionen enviant-te missatges de
-prova.
+Abans de tocar res, **escriu el disseny**: quines etiquetes tindràs, què vol dir
+cadascuna, i quins filtres, amb quina condició i quina acció.
+
+**Implementa'l de veritat i prova'l** amb els correus de prova:
+
+1. Crea les etiquetes de Thunderbird (no facis servir les etiquetes de Gmail).
+   Thunderbird en porta cinc de fàbrica (Important, Work, Personal, To Do, Later):
+   fes servir les teves i, al disseny, digues què fas amb aquestes.
+2. Crea a **Carpetes locals** una carpeta per als correus de prova i les carpetes
+   de destí que necessitin els teus filtres (per exemple, Administració, Arxiu i
+   Publicitat): un filtre no pot moure un correu a una carpeta que no existeix.
+   Carrega-hi els tretze correus i comprova que Thunderbird en compta 13.
+3. Crea els filtres per al compte **Carpetes locals** i executa'ls sobre aquesta
+   carpeta. Els filtres nous es posen al principi de la llista i s'executen de
+   dalt a baix: revisa'n l'ordre.
+4. Comprova on ha anat a parar **cada un** dels tretze correus: a quina carpeta és,
+   quines etiquetes porta i si té estrella. Apunta-ho en una taula de tretze
+   files. Si algun no és on toca, corregeix el filtre, torna a carregar els
+   correus i torna-ho a provar.
+
+Quan el sistema funcioni, respon:
+
+- Hi ha algun correu que no hagi agafat cap filtre? Què n'hauria de fer la persona
+  que el rep?
+- Obre les capçaleres de **tots** els correus que el teu sistema deixa marcats com a
+  importants. Te'n pots refiar de tots? Per què?
+- Els teus filtres funcionen si l'ordinador està apagat? I si els haguessis creat a
+  Gmail web?
 
 ### Part 4 — La llibreta d'adreces
 
-Crea un grup de contactes amb les persones de contacte dels quatre clients.
-Afegeix-hi les dades que caldrien per a una carta de correspondència.
+A la llibreta d'adreces de Thunderbird (la **Personal Address Book**, no la de
+Google), crea un contacte per a cada persona de contacte dels quatre clients, amb
+les dades que caldrien per a una carta de correspondència: nom, correu, empresa,
+adreça i població (l'adreça i la població són al CSV de la sessió 9 i el correu, a
+la taula de dalt). Agrupa'ls en una llista que es digui `Clients manteniment`.
 
-Envia un correu de prova al grup **amb Cco**, i explica en una frase per què amb
-Cco i no amb Per a.
+**Compte:** el formulari de contacte no té cap camp «Empresa» a la vista. És a
+**Propietats organitzatives (Organizational Properties)**, al final del
+formulari. I la llista només guarda correus: les dades postals es queden al
+contacte.
+
+Les adreces dels clients són inventades i no arribarien enlloc. Per a la prova
+d'enviament, crea una segona llista amb **tres companys de classe** i envia-hi un
+correu posant la llista a **Cco**.
+
+Explica en una frase per què amb Cco i no amb Per a.
 
 ### Part 5 — L'agenda
 
-Crea un calendari per a les revisions trimestrals dels clients de manteniment.
+Crea un calendari de Google que es digui `Revisions trimestrals`. Pots fer-ho des
+de Thunderbird, si l'has sincronitzat amb Google, o des de Google Calendar.
 
 - Un esdeveniment recurrent per client, cada tres mesos.
-- Recordatori amb prou antelació per poder-lo preparar.
-- Compartit amb l'equip de suport.
+- Un recordatori amb prou antelació per poder preparar la revisió.
+- Compartit amb el teu company de taula i amb el professorat.
+
+Guarda'l bé: a la sessió 11 el sincronitzaràs amb el mòbil.
 
 ### Part 6 — Documentar-ho
 
 Escriu **una pàgina** explicant el sistema a algú que entri nou. Ha de poder
-entendre, sense preguntar-te res, què vol dir cada etiqueta i què fa cada filtre.
+entendre, sense preguntar-te res, què vol dir cada etiqueta, què fa cada filtre i
+**què ha de fer amb un correu que cap filtre reconeix**.
 
 ### Què has de lliurar
 
 1. L'anàlisi de les capçaleres de la part 1.
-2. La configuració del compte i la resposta sobre POP3.
-3. Captures dels filtres implementats i de les proves que funcionen.
-4. El grup de contactes i la justificació del Cco.
+2. Els permisos de Google, la configuració del compte i la resposta sobre POP3.
+3. El disseny del sistema, les captures dels filtres i una taula amb els tretze
+   correus (carpeta on acaba i etiquetes que porta) amb captures de la prova.
+   També les respostes de la part 3.
+4. Les llistes de contactes i la justificació del Cco.
 5. El calendari de revisions.
 6. La pàgina de documentació.
 
 :::tip Ús de la IA
 Permès. És especialment útil per a la part 6: dona-li el teu sistema d'etiquetes i
 demana-li que el documenti per a algú que entra nou.
+
+També la pots fer servir per posar a prova el teu sistema: explica-li les teves
+regles i demana-li tres correus que el teu sistema classificaria malament.
 
 Vigila una cosa: **la IA no sap com és la teva bústia**. Si li demanes un sistema
 d'etiquetes sense donar-li les cinc situacions de la part 3, te'n donarà un de
@@ -240,20 +398,20 @@ genèric que no resol res.
 
 | Nivell | Què vol dir |
 |---|---|
-| **Insuficient** | Els filtres no estan implementats de veritat, o no cobreixen les cinc situacions |
-| **Suficient** | Tot està configurat i funciona |
-| **Notable** | Les proves demostren que els filtres actuen, i l'anàlisi de capçaleres identifica correctament el recorregut |
-| **Excel·lent** | A més, el sistema d'etiquetes està dissenyat per estat (què cal fer) i no només per tema, i la documentació permetria a algú nou fer-lo servir sense preguntar res |
+| **Insuficient** | Els filtres no estan implementats, no cobreixen les cinc situacions o no hi ha captures de la prova amb els correus de prova |
+| **Suficient** | El compte està configurat, els filtres estan implementats i provats, i la llibreta i el calendari estan fets |
+| **Notable** | A més, la prova demostra que cada correu va on toca, inclosa l'alerta que diu que ha fallat. L'anàlisi de capçaleres identifica correctament el recorregut, el temps i l'adjunt, i les respostes sobre POP3 i Cco estan ben argumentades |
+| **Excel·lent** | A més, el sistema separa l'estat (què cal fer) del client (de qui és), detectes les limitacions del teu propi sistema, i la documentació permetria a algú nou fer-lo servir sense preguntar res |
 
 ### Preguntes que et poden fer
 
-- Al correu que has analitzat, el camp *De* i el *Reply-To* eren iguals? Quan no
-  ho són, què vol dir?
+- Al correu real que has analitzat, el camp *De* i el *Reply-To* eren iguals? Quan
+  no ho són, què vol dir?
 - Ensenya'm el filtre de les alertes de còpies. Què passa si l'alerta diu que ha
   fallat?
-- Per què has enviat el correu al grup amb Cco?
+- Per què has enviat el correu a la llista amb Cco?
 - Si demà entra un client nou, quants canvis has de fer al teu sistema?
-
+- Amb POP3, què passaria quan miressis el correu al mòbil?
 
 </Activitat>
 
@@ -270,3 +428,4 @@ genèric que no resol res.
 | 8.3 | Configura diferents tipus de comptes de correu electrònic. | Principal |
 | 8.5 | Opera amb la llibreta d'adreces. | Principal |
 | 8.6 | Treballa amb totes les opcions de gestió de correu electrònic (etiquetes, filtres, carpetes, entre d'altres). | Principal |
+| 8.7 | Utilitza opcions d'agenda electrònica. | Reforç |
