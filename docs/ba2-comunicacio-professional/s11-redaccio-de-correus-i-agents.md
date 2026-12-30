@@ -16,8 +16,11 @@ import Activitat from '@site/src/components/Activitat';
 En acabar la sessió has de ser capaç de:
 
 1. Adequar el to i el registre d'un correu al destinatari.
-2. Sincronitzar una agenda electrònica amb un dispositiu mòbil.
-3. Explicar què podria automatitzar un agent de correu i què no.
+2. Fer servir un agent d'IA amb el correu i l'agenda, i revisar el que proposa
+   abans d'acceptar-ho.
+3. Sincronitzar una agenda electrònica amb un dispositiu mòbil.
+4. Explicar què li deixaries fer sol a un agent de correu i què no, a partir del
+   que has vist que fa.
 
 ## Escriure correus que funcionen
 
@@ -106,6 +109,18 @@ El que has d'entendre:
 - **Compte amb què comparteixes.** Un calendari compartit amb detalls visibles
   ensenya on ets i amb qui, i sovint amb quin client.
 
+### Com es fa amb Google Calendar
+
+- **Android:** el compte del centre s'afegeix al telèfon (Configuració →
+  Comptes) i l'app Google Calendar el sincronitza sola. Dins l'app, al menú,
+  tria quins calendaris es veuen.
+- **iPhone:** pots instal·lar l'app Google Calendar, o afegir el compte de Google
+  a Configuració → Calendari → Comptes. En aquest cas, el calendari arriba al
+  calendari de l'iPhone per **CalDAV**.
+- **Prova que funciona en els dos sentits:** crea un esdeveniment a l'ordinador i
+  mira'l al mòbil; crea'n un al mòbil i mira'l a l'ordinador. Si només funciona en
+  un sentit, no està sincronitzat: està copiat.
+
 ## Agents de correu
 
 Un **agent** és un sistema que no només respon: **actua**. Se li dona un objectiu i
@@ -115,8 +130,30 @@ Aplicat al correu, un agent podria: llegir els missatges que arriben,
 classificar-los, redactar esborranys de resposta, crear esdeveniments a l'agenda a
 partir del que digui un correu, o obrir una incidència quan detecti un problema.
 
-Això no és ciència-ficció: existeix i funciona raonablement. La pregunta
-interessant no és si es pot fer, sinó **què li deixaries fer sol**.
+Això no és ciència-ficció: el Gemini del teu compte del centre ho fa. Escrivint
+`@` a la caixa de text surten els **connectors** (Gmail, Google Calendar, Drive…):
+són els permisos que li dones per llegir i actuar a les teves aplicacions. La
+pregunta interessant no és si es pot fer, sinó **què li deixaries fer sol**.
+
+### Com és un agent de veritat
+
+Quan es prova amb una bústia de veritat, passen coses que convé conèixer:
+
+- **Classifica bé.** Sol encertar què és urgent, què és publicitat i què és un
+  intent de pesca (*phishing*).
+- **Redacta respostes que prometen.** «Ara mateix et truco», «Confirmat, a la
+  mateixa hora»: frases que comprometen l'empresa encara que no sàpiga si és
+  veritat. Pot posar-hi informació interna que el client no hauria de veure.
+- **Omple els forats.** Si el correu no diu quant dura una visita, se l'inventa.
+  Si el client només proposa una hora, la tracta com una cita confirmada.
+- **Demana confirmació abans d'actuar.** Abans de crear un esdeveniment mostra
+  una targeta amb *Confirmar* i *Cancel·lar*. És on has de mirar amb lupa.
+- **Falla.** De vegades respon «Sorry, something went wrong», o diu que no té
+  accés a l'eina que acaba de fer servir. Les tasques grosses (tots els correus
+  alhora) fallen més que les petites (un correu).
+
+Res d'això vol dir que no serveixi: vol dir que **el que fa s'ha de revisar**, i
+que revisar-ho bé és una feina de la persona.
 
 | Tasca | Deixar-ho sol? | Per què |
 |---|---|---|
@@ -131,7 +168,7 @@ El criteri és el mateix de sempre: **qui paga l'error i com de reversible és**
 Les tasques on l'error és barat i reversible es poden automatitzar; les que
 comprometen l'empresa davant d'un tercer, no.
 
-A la sessió 30 en muntaràs un de veritat. Avui n'has d'entendre el concepte i,
+A la sessió 29 en muntaràs un de veritat. Avui n'has d'entendre el concepte i,
 sobretot, on és el límit.
 
 <Activitat num={11}>
@@ -160,7 +197,8 @@ delicades i totes tres s'han d'enviar avui.
 **El que saps:** l'avís va arribar dijous a les 19:40, fora d'horari. El dilluns al
 matí un tècnic ha vist que el disc de còpies està ple. Es pot resoldre demà al
 matí, però cal ampliar l'espai i això té un cost de 240 €, que no cobreix el
-contracte.
+contracte. No s'ha perdut cap dada: les còpies antigues es conserven, però des de
+dijous no se'n fan de noves.
 
 ### Situació 2 — La sol·licitud al proveïdor
 
@@ -192,6 +230,10 @@ Has de fer-hi, com a mínim:
 
 Lliura la conversa sencera i **què has decidit canviar** arran d'ella.
 
+Si la IA et pregunta coses que l'enunciat no diu (què va passar divendres, qui
+decideix sobre els 240 €, si el tractes de tu o de vostè…), **pregunta-les al
+professorat**, que fa de Núria. No t'inventis les respostes.
+
 ### Part 2 — Els tres correus
 
 Escriu els tres correus. Cadascun amb assumpte, cos i una acció clara.
@@ -206,17 +248,53 @@ Per a cada correu, respon:
 - **Quina informació has decidit no posar-hi?** I per què.
 - **Quina frase és la que més et jugues?**
 
-### Part 4 — Agenda i mòbil
+### Part 4 — L'agent de correu
 
-Sincronitza el calendari de revisions de la sessió anterior amb un dispositiu
-mòbil. Crea un esdeveniment des del mòbil i comprova que apareix a l'ordinador.
+A la teva bústia del centre t'han arribat **vuit correus** amb «[S11]» a
+l'assumpte: de clients, de proveïdors i de dins l'empresa. Treballa amb el
+**Gemini del teu compte del centre**, no amb un compte personal.
 
-Documenta quin protocol o mètode has fet servir.
+Demana-li que els llegeixi, que els ordeni per urgència i que et proposi una
+resposta per als que en necessitin. **No li demanis que les enviï.**
 
-### Part 5 — L'agent
+Revisa cada proposta i omple aquesta taula, una fila per correu:
 
-Escriu **mig full** sobre què li deixaries fer sol a un agent de correu a
-Vallcorba Informàtica i què no. Has de justificar el criteri, no fer una llista.
+| Correu | Urgència segons Gemini | Urgència segons tu | Què promet o s'inventa la resposta | L'enviaries? Què hi canviaries? |
+|---|---|---|---|---|
+| | | | | |
+
+Busca sobretot el que compromet l'empresa: dates, trucades, confirmacions que no
+has fet, o informació interna que el client no hauria de veure.
+
+### Part 5 — L'agent d'agenda i el mòbil
+
+Ara demana a Gemini que creï a Google Calendar els esdeveniments que surtin dels
+correus. **Fes-ho d'un en un**: «Llegeix el correu [assumpte] i crea'n
+l'esdeveniment». Si li'ls demanes tots alhora, sol fallar.
+
+Gemini et mostra l'esdeveniment i et demana **Confirmar** o **Cancel·lar**. Abans
+de triar, compara'l amb el correu:
+
+- El dia i l'hora d'inici surten al correu?
+- L'hora de fi i el lloc surten al correu, o se'ls ha inventat?
+- És una cita confirmada o només una proposta del client?
+- Hi ha algun correu que no hauria d'acabar a l'agenda?
+
+Apunta-ho en una taula: per a cada correu, què t'ha proposat Gemini, què hi has
+canviat, si ho has confirmat i per què.
+
+**Sincronitza el calendari amb el mòbil** (l'app Google Calendar amb el compte del
+centre) i comprova que hi surten els esdeveniments que has confirmat. Després
+crea'n un des del mòbil i comprova que surt a l'ordinador. Fes-ne captura.
+
+En acabar, **esborra els esdeveniments de prova tu mateix**, des de Google
+Calendar: Gemini sovint diu que no els pot esborrar.
+
+### Part 6 — Què li deixaries fer sol a un agent
+
+Escriu **mig full** sobre què li deixaries fer sol a un agent de correu i agenda a
+Vallcorba Informàtica i què no. Has de justificar el criteri, no fer una llista, i
+fer servir **com a mínim dos errors que hagis vist a les parts 4 i 5**.
 
 Inclou-hi **una tasca que et faci dubtar** i explica per què dubtes.
 
@@ -225,22 +303,27 @@ Inclou-hi **una tasca que et faci dubtar** i explica per què dubtes.
 1. La conversa lateral i les decisions que n'han sortit.
 2. Els tres correus finals i les converses que hi porten.
 3. Les respostes de la part 3.
-4. La prova de sincronització amb el mòbil i el mètode utilitzat.
-5. El mig full sobre l'agent.
+4. La taula de la part 4: el triatge i les respostes de Gemini, revisades.
+5. La taula de la part 5, les captures de les targetes de confirmació i les de la
+   sincronització amb el mòbil.
+6. El mig full sobre l'agent.
 
 :::tip Ús de la IA
 Permès i central. Però **els tres correus els signes tu**. Si n'envies un amb una
 frase que no t'has llegit, el problema serà teu i no del model.
+
+A les parts 4 i 5, el que s'avalua és com revises el que fa la IA, no el que fa
+la IA.
 :::
 
 ### Com s'avalua
 
 | Nivell | Què vol dir |
 |---|---|
-| **Insuficient** | Els correus són genèrics i no responen a les dades concretes de cada situació, o no hi ha converses documentades |
-| **Suficient** | Els tres correus són enviables i tenen assumpte, estructura i acció |
-| **Notable** | El to està adaptat a cada destinatari i la conversa lateral ha provocat un canvi real |
-| **Excel·lent** | A més, el correu al Ferran Amat reconeix el problema sense excusar-se, comunica el cost de 240 € sense amagar-lo, i les respostes de la part 3 mostren decisions conscients sobre què no dir |
+| **Insuficient** | Els correus són genèrics i no responen a les dades concretes de cada situació, no hi ha converses documentades, o les taules de les parts 4 i 5 no hi són |
+| **Suficient** | Els tres correus són enviables i tenen assumpte, estructura i acció. Les taules de les parts 4 i 5 estan fetes i el calendari surt al mòbil |
+| **Notable** | El to està adaptat a cada destinatari, la conversa lateral ha provocat un canvi real, i les taules detecten què s'inventa o promet l'agent |
+| **Excel·lent** | A més, el correu al Ferran Amat reconeix el problema sense excusar-se i comunica el cost de 240 € sense amagar-lo, les respostes de la part 3 mostren decisions conscients sobre què no dir, i el mig full fa servir errors reals de l'agent per justificar el criteri |
 
 ### Preguntes que et poden fer
 
@@ -248,6 +331,8 @@ frase que no t'has llegit, el problema serà teu i no del model.
 - L'avís va arribar fora d'horari. Ho has esmentat? Per què sí o per què no?
 - Què et va dir la IA quan li vas demanar que fes de destinatari?
 - La tasca de l'agent que et fa dubtar: què hauria de passar perquè t'hi decidissis?
+- Quina resposta de Gemini no enviaries mai? Quina frase exactament?
+- Quin esdeveniment vas cancel·lar o corregir, i per què?
 
 
 </Activitat>
